@@ -1,70 +1,176 @@
-# Getting Started with Create React App
+# Gestion d'une coopérative de pêcheurs
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Application web de gestion d'une coopérative de pêcheurs : membres, captures et répartition des recettes.
 
-## Available Scripts
+Projet du module **Programmation Web Dynamique** (S5, filière IL) — Faculté des Sciences d'Agadir, Université Ibn Zohr.
 
-In the project directory, you can run:
+## Équipe
 
-### `npm start`
+| Membre | Rôle |
+|---|---|
+| [Nom Prénom 1] | [ex. backend Laravel et base de données] |
+| [Nom Prénom 2] | [ex. frontend React et UML] |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Technologies
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Couche | Technologie |
+|---|---|
+| Frontend | React 18, React Router, Axios |
+| Backend | Laravel (API REST, réponses JSON) |
+| Base de données | MySQL |
+| Versions | Git et GitHub |
 
-### `npm test`
+## Fonctionnalités
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Membres** : ajouter, modifier, supprimer, rechercher (nom, prénom ou CIN).
+- **Captures** : enregistrer une capture (espèce, quantité en kg, prix unitaire), avec le montant calculé automatiquement, la modifier, la supprimer et la valider.
+- **Tableau de bord** : recettes brutes, frais retenus, montant net à distribuer, captures en attente, montant moyen.
+- **Répartition des recettes** : calcul par membre et par période, validation de la répartition, enregistrement du paiement avec sa date.
+- Tri, pagination et navigation entre les pages.
 
-### `npm run build`
+### Règles de calcul
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+montantTotal (capture) = quantiteKg x prixUnitaire
+montantBrut            = somme des captures VALIDEES du membre sur la période
+fraisRetenus           = montantBrut x tauxFrais        (10 % par défaut)
+montantNet             = montantBrut - fraisRetenus
+Montant à distribuer   = somme des montantNet de toutes les répartitions de la période
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Règles métier (appliquées par le serveur)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- Le CIN d'un membre est unique et enregistré en majuscules.
+- Un membre qui a des captures ne peut pas être supprimé (on le passe en `INACTIF`).
+- Seule une capture `EN_ATTENTE` peut être modifiée ou validée.
+- Une capture comprise dans une répartition validée ne peut pas être supprimée.
+- Une période qui chevauche une répartition déjà validée ne peut pas être recalculée (pas de double paiement).
+- Une répartition doit être validée avant d'être payée.
 
-### `npm run eject`
+## Structure du dépôt
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```
+cooperative-des-pecheurs/
+├── backend/                  Laravel (API REST)
+│   ├── app/Models/           Membre, Capture, Repartition
+│   ├── app/Http/Controllers/Api/
+│   ├── config/cooperative.php   taux de frais
+│   ├── database/migrations/
+│   ├── database/seeders/     données de départ
+│   └── routes/api.php
+├── frontend/                 React
+│   └── src/
+│       ├── components/       interface (tableaux, formulaires)
+│       ├── api.js            client Axios
+│       ├── convertir.js      snake_case <-> camelCase
+│       └── App.js            pages et routes
+├── docs/                     diagrammes UML
+└── README.md
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Installation
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Prérequis
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+PHP 8.2 ou plus, Composer, Node.js 18 ou plus, MySQL (XAMPP convient) et Git.
 
-## Learn More
+Dans `php.ini`, les extensions `pdo_mysql`, `mysqli`, `mbstring`, `openssl`, `fileinfo` et `curl` doivent être activées.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 1. Cloner le dépôt
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+git clone <url-du-depot>
+cd cooperative-des-pecheurs
+```
 
-### Code Splitting
+### 2. Backend (Laravel)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Démarrer MySQL, puis créer une base nommée `cooperative_peche` (interclassement `utf8mb4_unicode_ci`) avec phpMyAdmin.
 
-### Analyzing the Bundle Size
+```bash
+cd backend
+composer install
+copy .env.example .env          # sous Linux ou macOS : cp .env.example .env
+php artisan key:generate
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Dans `backend/.env`, régler la base de données (décommenter ces lignes, la valeur par défaut est SQLite) :
 
-### Making a Progressive Web App
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=cooperative_peche
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Puis créer les tables et charger les données de départ (3 membres, 8 captures) :
 
-### Advanced Configuration
+```bash
+php artisan migrate
+php artisan db:seed --class=CooperativeSeeder
+php artisan serve
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+L'API répond sur `http://localhost:8000/api`.
 
-### Deployment
+### 3. Frontend (React)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Dans un **second terminal** :
 
-### `npm run build` fails to minify
+```bash
+cd frontend
+npm install
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Le site est disponible sur `http://localhost:3000`.
+
+> Le serveur Laravel (port 8000) et le serveur React (port 3000) doivent tourner en même temps. Le CORS de l'API n'autorise que `localhost:3000` (voir `backend/config/cors.php`).
+
+## Vérifier l'installation
+
+Ouvrir `http://localhost:8000/api/statistiques` : avec les données de départ, la réponse doit contenir `montantBrut` 6430, `fraisRetenus` 643, `montantNet` 5787 et `enAttente` 2.
+
+## API REST
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET, POST | `/api/membres` | Lister, créer |
+| GET, PUT, DELETE | `/api/membres/{id}` | Lire, modifier, supprimer |
+| GET, POST | `/api/captures` | Lister, créer |
+| GET, PUT, DELETE | `/api/captures/{id}` | Lire, modifier, supprimer |
+| POST | `/api/captures/{id}/valider` | Valider une capture |
+| GET | `/api/repartitions` | Lister les répartitions |
+| POST | `/api/repartitions/generer` | Calculer pour une période (`debut`, `fin`) |
+| POST | `/api/repartitions/{id}/valider` | Valider une répartition |
+| POST | `/api/repartitions/{id}/payer` | Enregistrer le paiement |
+| DELETE | `/api/repartitions/{id}` | Supprimer une répartition non validée |
+| GET | `/api/statistiques` | Chiffres du tableau de bord |
+
+Codes de réponse : `200` et `201` succès, `409` opération refusée par une règle métier, `422` données invalides.
+
+## Remise à zéro des données de test
+
+```bash
+cd backend
+php artisan migrate:fresh
+php artisan db:seed --class=CooperativeSeeder
+```
+
+## Modélisation UML
+
+Les diagrammes sont dans le dossier `docs/` : cas d'utilisation, classes, séquence et modèle de données.
+
+## Gestion de version
+
+Un commit par fonctionnalité, avec un message qui dit ce qui a été ajouté. Le dossier `frontend/` contient le code React, `backend/` le code Laravel.
+
+## Perspectives d'amélioration
+
+- Authentification (inscription, connexion, déconnexion) avec deux rôles : administrateur et membre.
+- Espace membre : consulter ses captures et ses parts de recettes.
+- Gestion des espèces de poisson dans une table dédiée.
+- Taux de frais modifiable depuis l'interface.
+- Tests automatisés (PHPUnit côté Laravel).

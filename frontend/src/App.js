@@ -14,6 +14,7 @@ function Cooperative() {
   const [membres, setMembres] = useState([]);
   const [captures, setCaptures] = useState([]);
   const [repartitions, setRepartitions] = useState([]);
+  const [especes, setEspeces] = useState([]);
   const [stats, setStats] = useState(null);
 
   const [chargement, setChargement] = useState(true);
@@ -33,19 +34,21 @@ function Cooperative() {
     setMessageRep(null);
   }, [location.pathname]);
 
-  // Recharge TOUT depuis la base : les 4 requêtes partent en parallèle
+  // Recharge TOUT depuis la base : les 5 requêtes partent en parallèle
   const recharger = useCallback(async () => {
     try {
-      const [m, c, r, s] = await Promise.all([
+      const [m, c, r, s, e] = await Promise.all([
         api.get("/membres"),
         api.get("/captures"),
         api.get("/repartitions"),
         api.get("/statistiques"),
+        api.get("/especes"),
       ]);
       setMembres(versCamel(m.data));
       setCaptures(versCamel(c.data));
       setRepartitions(versCamel(r.data));
       setStats(versCamel(s.data));
+      setEspeces(versCamel(e.data));
       setErreurChargement("");
     } catch (e) {
       setErreurChargement(messageErreur(e));
@@ -54,6 +57,7 @@ function Cooperative() {
     }
   }, []);
 
+  // Au démarrage de la page : charger les données
   useEffect(() => {
     recharger();
   }, [recharger]);
@@ -81,7 +85,7 @@ function Cooperative() {
       await recharger();
       fermer();
     } catch (e) {
-      setErreur(messageErreur(e));
+      setErreur(messageErreur(e)); // le formulaire reste ouvert avec le message
     }
   };
 
@@ -111,6 +115,18 @@ function Cooperative() {
       await recharger();
     } catch (e) {
       window.alert(messageErreur(e));
+    }
+  };
+
+  // ---------- ESPÈCES ----------
+  // Renvoie { nom } en cas de succès, ou { erreur } (le formulaire affiche le message)
+  const ajouterEspece = async (nom) => {
+    try {
+      const res = await api.post("/especes", { nom });
+      await recharger();
+      return { nom: res.data.nom };
+    } catch (e) {
+      return { erreur: messageErreur(e) };
     }
   };
 
@@ -266,9 +282,11 @@ function Cooperative() {
                     key={"capture-" + (formulaire.element ? formulaire.element.id : "nouvelle")}
                     capture={formulaire.element}
                     membres={membres}
+                    especes={especes}
                     erreur={erreur}
                     onAjouter={ajouterCapture}
                     onModifier={modifierCapture}
+                    onAjouterEspece={ajouterEspece}
                     onAnnuler={fermer}
                   />
                 )}

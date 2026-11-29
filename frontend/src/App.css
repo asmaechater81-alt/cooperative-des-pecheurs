@@ -424,3 +424,43 @@ td .actions button {
     padding: 40px var(--gutter);
   }
 }
+/* Lien « + Nouvelle espèce » sous la liste déroulante */
+.lien-ajout {
+  margin-top: 8px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--violet);
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+}
+
+.lien-ajout:hover:not(:disabled) {
+  background: transparent;
+}
+
+/* Panneau d'ajout d'une espèce */
+.ajout-espece {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--mist);
+  border-radius: 8px;
+}
+
+.ajout-espece-ligne {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ajout-espece-ligne input {
+  flex: 1;
+  min-width: 180px;
+  margin-bottom: 0;
+}
+
+.ajout-espece .erreur {
+  margin: 12px 0 0;
+}

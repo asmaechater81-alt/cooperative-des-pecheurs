@@ -13,7 +13,7 @@ class CaptureController extends Controller
         return [
             'membre_id' => 'required|exists:membres,id',
             'date' => 'required|date',
-            'espece' => 'required|string|max:100',
+            'espece' => 'required|string|max:100|exists:especes,nom',
             'quantite_kg' => 'required|numeric|min:0.01',
             'prix_unitaire' => 'required|numeric|min:0.01',
         ];

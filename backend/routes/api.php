@@ -1,17 +1,23 @@
 <?php
 
 use App\Http\Controllers\Api\CaptureController;
+use App\Http\Controllers\Api\EspeceController;
 use App\Http\Controllers\Api\MembreController;
 use App\Http\Controllers\Api\RepartitionController;
 use App\Http\Controllers\Api\StatistiqueController;
 use Illuminate\Support\Facades\Route;
 
-// Membres : CRUD complet (liste, création, lecture, modification, suppression)
+// Membres : CRUD complet
 Route::apiResource('membres', MembreController::class);
 
 // Captures : CRUD complet + validation
 Route::apiResource('captures', CaptureController::class);
 Route::post('captures/{capture}/valider', [CaptureController::class, 'valider']);
+
+// Espèces : liste, ajout, suppression
+Route::get('especes', [EspeceController::class, 'index']);
+Route::post('especes', [EspeceController::class, 'store']);
+Route::delete('especes/{espece}', [EspeceController::class, 'destroy']);
 
 // Répartitions
 Route::get('repartitions', [RepartitionController::class, 'index']);

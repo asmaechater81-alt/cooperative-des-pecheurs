@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-const ESPECES = ["Sardine", "Pageot", "Sole", "Poulpe", "Thon", "Merlu"];
-
-export default function FormulaireCapture({ capture, membres, erreur, onAjouter, onModifier, onAnnuler }) {
-
+export default function FormulaireCapture({
+  capture, membres, especes, erreur, onAjouter, onModifier, onAjouterEspece, onAnnuler,
+}) {
+  // Si "capture" existe, on est en modification : on pré-remplit le formulaire
   const [form, setForm] = useState({
     membreId: capture ? capture.membreId : "",
     date: capture ? capture.date : new Date().toISOString().slice(0, 10),
@@ -12,7 +12,11 @@ export default function FormulaireCapture({ capture, membres, erreur, onAjouter,
     prixUnitaire: capture ? capture.prixUnitaire : "",
   });
 
-  // Un seul gestionnaire pour tous les champs : name = clé de l'état
+  // Ajout d'une nouvelle espèce
+  const [ajoutEspece, setAjoutEspece] = useState(false);
+  const [nouvelleEspece, setNouvelleEspece] = useState("");
+  const [erreurEspece, setErreurEspece] = useState("");
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -21,8 +25,29 @@ export default function FormulaireCapture({ capture, membres, erreur, onAjouter,
   // Montant affiché en direct (règle du diagramme de classes)
   const montant = (Number(form.quantiteKg) || 0) * (Number(form.prixUnitaire) || 0);
 
+  const fermerAjoutEspece = () => {
+    setAjoutEspece(false);
+    setNouvelleEspece("");
+    setErreurEspece("");
+  };
+
+  const validerNouvelleEspece = async () => {
+    if (!nouvelleEspece.trim()) {
+      setErreurEspece("Saisissez le nom de l'espèce.");
+      return;
+    }
+    const resultat = await onAjouterEspece(nouvelleEspece);
+    if (resultat.erreur) {
+      setErreurEspece(resultat.erreur);
+      return;
+    }
+    // L'espèce créée est sélectionnée automatiquement
+    setForm((prev) => ({ ...prev, espece: resultat.nom }));
+    fermerAjoutEspece();
+  };
+
   const handleSubmit = (e) => {
-    e.preventDefault(); // empêche le rechargement de la page
+    e.preventDefault();
     const donnees = {
       membreId: Number(form.membreId),
       date: form.date,
@@ -60,12 +85,41 @@ export default function FormulaireCapture({ capture, membres, erreur, onAjouter,
             <label htmlFor="espece">Espèce</label>
             <select id="espece" name="espece" value={form.espece} onChange={handleChange} required>
               <option value="">Sélectionnez une espèce</option>
-              {ESPECES.map((e) => (
-                <option key={e} value={e}>{e}</option>
+              {especes.map((e) => (
+                <option key={e.id} value={e.nom}>{e.nom}</option>
               ))}
             </select>
+            {!ajoutEspece && (
+              <button type="button" className="lien-ajout" onClick={() => setAjoutEspece(true)}>
+                + Nouvelle espèce
+              </button>
+            )}
           </div>
         </div>
+
+        {ajoutEspece && (
+          <div className="ajout-espece">
+            <label htmlFor="nouvelleEspece">Nom de la nouvelle espèce</label>
+            <div className="ajout-espece-ligne">
+              <input
+                id="nouvelleEspece"
+                value={nouvelleEspece}
+                onChange={(e) => setNouvelleEspece(e.target.value)}
+                onKeyDown={(e) => {
+                  // Entrée ajoute l'espèce, sans envoyer tout le formulaire
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    validerNouvelleEspece();
+                  }
+                }}
+                placeholder="ex : Daurade"
+              />
+              <button type="button" onClick={validerNouvelleEspece}>Ajouter l'espèce</button>
+              <button type="button" onClick={fermerAjoutEspece}>Annuler</button>
+            </div>
+            {erreurEspece && <p className="erreur">{erreurEspece}</p>}
+          </div>
+        )}
 
         <div className="form-row">
           <div className="form-group">
@@ -81,7 +135,9 @@ export default function FormulaireCapture({ capture, membres, erreur, onAjouter,
         </div>
 
         <p className="montant-direct">Montant de la capture : <b>{montant} MAD</b></p>
+
         {erreur && <p className="erreur">{erreur}</p>}
+
         <div className="form-actions">
           <button type="submit" className="btn-primary">
             {capture ? "Enregistrer les modifications" : "Ajouter la capture"}
