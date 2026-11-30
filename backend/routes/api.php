@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\CaptureController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EspeceController;
 use App\Http\Controllers\Api\MembreController;
 use App\Http\Controllers\Api\RepartitionController;
 use App\Http\Controllers\Api\StatistiqueController;
 use Illuminate\Support\Facades\Route;
+
+// Tableau de bord (toutes les données de la page d'accueil)
+Route::get('dashboard', DashboardController::class);
 
 // Membres : CRUD complet
 Route::apiResource('membres', MembreController::class);
@@ -26,5 +30,5 @@ Route::post('repartitions/{repartition}/valider', [RepartitionController::class,
 Route::post('repartitions/{repartition}/payer', [RepartitionController::class, 'payer']);
 Route::delete('repartitions/{repartition}', [RepartitionController::class, 'destroy']);
 
-// Statistiques (bande « Recettes »)
+// Statistiques (ancienne bande « Recettes », plus utilisée par le site)
 Route::get('statistiques', StatistiqueController::class);

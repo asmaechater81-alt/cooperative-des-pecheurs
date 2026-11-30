@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import api, { messageErreur } from "./api";
 import { versCamel, versSnake } from "./convertir";
-import StatsRecettes from "./components/StatsRecettes";
+import Entete from "./components/Entete";
+import TableauDeBord from "./components/TableauDeBord";
 import ListeMembres from "./components/ListeMembres";
 import TableCaptures from "./components/TableCaptures";
 import Repartitions from "./components/Repartitions";
@@ -10,12 +11,14 @@ import FormulaireCapture from "./components/FormulaireCapture";
 import FormulaireMembre from "./components/FormulaireMembre";
 import "./App.css";
 
+// Phrase affichée sous l'en-tête
+const ACCROCHE = "Chaque prise compte. Chaque part est juste.";
+
 function Cooperative() {
   const [membres, setMembres] = useState([]);
   const [captures, setCaptures] = useState([]);
   const [repartitions, setRepartitions] = useState([]);
   const [especes, setEspeces] = useState([]);
-  const [stats, setStats] = useState(null);
 
   const [chargement, setChargement] = useState(true);
   const [erreurChargement, setErreurChargement] = useState("");
@@ -34,21 +37,19 @@ function Cooperative() {
     setMessageRep(null);
   }, [location.pathname]);
 
-  // Recharge TOUT depuis la base : les 5 requêtes partent en parallèle
+  // Recharge les listes depuis la base : les 4 requêtes partent en parallèle
   const recharger = useCallback(async () => {
     try {
-      const [m, c, r, s, e] = await Promise.all([
+      const [m, c, r, esp] = await Promise.all([
         api.get("/membres"),
         api.get("/captures"),
         api.get("/repartitions"),
-        api.get("/statistiques"),
         api.get("/especes"),
       ]);
       setMembres(versCamel(m.data));
       setCaptures(versCamel(c.data));
       setRepartitions(versCamel(r.data));
-      setStats(versCamel(s.data));
-      setEspeces(versCamel(e.data));
+      setEspeces(versCamel(esp.data));
       setErreurChargement("");
     } catch (e) {
       setErreurChargement(messageErreur(e));
@@ -212,14 +213,8 @@ function Cooperative() {
   // ---------- AFFICHAGE ----------
   return (
     <main>
-      <h1>Coopérative de pêcheurs</h1>
-
-      <nav className="menu">
-        <NavLink to="/" end>Tableau de bord</NavLink>
-        <NavLink to="/membres">Membres</NavLink>
-        <NavLink to="/captures">Captures</NavLink>
-        <NavLink to="/repartitions">Répartitions</NavLink>
-      </nav>
+      <Entete />
+      <h1>{ACCROCHE}</h1>
 
       {chargement || erreurChargement ? (
         <section>
@@ -234,11 +229,8 @@ function Cooperative() {
         </section>
       ) : (
         <Routes>
-          {/* Page 1 : tableau de bord */}
-          <Route
-            path="/"
-            element={<StatsRecettes stats={stats} tauxFrais={stats.tauxFrais} />}
-          />
+          {/* Page 1 : tableau de bord (charge ses propres données via /api/dashboard) */}
+          <Route path="/" element={<TableauDeBord onModification={recharger} />} />
 
           {/* Page 2 : membres */}
           <Route
@@ -265,7 +257,7 @@ function Cooperative() {
             }
           />
 
-          {/* Page 3 : captures */}
+          {/* Page 3 : captures (le bouton « Nouvelle capture » n'existe qu'ici) */}
           <Route
             path="/captures"
             element={
@@ -273,7 +265,7 @@ function Cooperative() {
                 {!formulaire && (
                   <section>
                     <button className="btn-primary" onClick={() => ouvrir("capture")}>
-                      Ajouter une capture
+                      Nouvelle capture
                     </button>
                   </section>
                 )}

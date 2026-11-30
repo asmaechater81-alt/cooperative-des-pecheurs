@@ -1,0 +1,235 @@
+/* ==========================================================
+   TABLEAU DE BORD
+   Couleurs : uniquement les variables de App.css
+   ========================================================== */
+
+/* ---------- Chiffre principal ---------- */
+.tb-net {
+  margin: 0 0 8px;
+  font-size: clamp(56px, 11vw, 112px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-unite {
+  margin-left: 0.2em;
+  font-size: clamp(20px, 3vw, 32px);
+  letter-spacing: 0;
+}
+
+.tb-note {
+  margin: 0;
+  color: color-mix(in srgb, var(--white) 75%, var(--lagoon));
+}
+
+/* ---------- Choix de la période ---------- */
+.tb-filtre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  max-width: none;
+  margin: 32px 0 40px;
+}
+
+.tb-champ {
+  display: flex;
+  flex-direction: column;
+}
+
+.tb-filtre label {
+  color: var(--white);
+}
+
+.tb-filtre input {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.tb-resume .erreur {
+  color: var(--white);
+  margin: 0 0 24px;
+}
+
+/* ---------- Les 4 chiffres secondaires ---------- */
+.tb-chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 0;
+}
+
+.tb-chiffres > div {
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--white) 30%, transparent);
+}
+
+.tb-chiffres dt {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--white) 75%, var(--lagoon));
+}
+
+.tb-chiffres dd {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Phrase de réponse au-dessus de chaque graphique ---------- */
+.tb-reponse {
+  margin: 0 0 24px;
+  color: var(--stone);
+}
+
+.tb-reponse b {
+  color: var(--ink);
+}
+
+/* ---------- Recettes par jour ---------- */
+.tb-jours {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 180px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ink);
+}
+
+.tb-jours li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.tb-barre {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  background: var(--lagoon);
+}
+
+.tb-barre-max,
+.tb-jours li:hover .tb-barre {
+  background: var(--violet);
+}
+
+.tb-axe {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--stone);
+}
+
+/* Texte lu par les lecteurs d'écran, invisible à l'écran */
+.tb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Deux colonnes : espèces et membres ---------- */
+.tb-deux {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 48px;
+}
+
+.tb-especes li {
+  padding: 14px 0;
+}
+
+.tb-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.tb-ligne > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-trait {
+  display: block;
+  height: 6px;
+  background: var(--mist);
+}
+
+.tb-trait > span {
+  display: block;
+  height: 100%;
+  background: var(--lagoon);
+}
+
+/* ---------- Tableaux ---------- */
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-membres tfoot td {
+  border-top: 1px solid var(--ink);
+  border-bottom: none;
+}
+
+.tb-lien {
+  color: var(--violet);
+}
+
+.tb-lien:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* ---------- Tablette et téléphone ---------- */
+@media (max-width: 900px) {
+  .tb-deux {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tb-chiffres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .tb-chiffres dd {
+    font-size: 22px;
+  }
+
+  .tb-jours {
+    height: 140px;
+    gap: 1px;
+  }
+
+  .tb-champ {
+    flex: 1 1 140px;
+  }
+
+  .tb-filtre input {
+    width: 100%;
+  }
+}

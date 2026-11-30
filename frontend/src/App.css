@@ -36,6 +36,64 @@ main {
 }
 
 /* ==========================================================
+   EN-TÊTE : marque à gauche, menu et bouton à droite
+   ========================================================== */
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 24px var(--gutter) 0;
+}
+
+.entete-marque {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.entete-droite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Panneau blanc qui contient les liens */
+.entete-nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px;
+  background: var(--white);
+  border-radius: 8px;
+}
+
+.entete-nav a {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+.entete-nav a:hover {
+  background: var(--parchment);
+}
+
+.entete-nav a.active {
+  background: var(--lilac);
+}
+
+.entete-nav a:focus-visible,
+.entete-marque:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* ==========================================================
    TITRES
    ========================================================== */
 h1 {
@@ -45,7 +103,7 @@ h1 {
   letter-spacing: -1.8px;
   color: var(--ink);
   margin: 0;
-  padding: 64px var(--gutter) 24px;
+  padding: 72px var(--gutter) 40px;
 }
 
 h2 {
@@ -106,39 +164,6 @@ b {
 
 .bande-sombre li {
   border-bottom-color: rgba(255, 255, 255, 0.2);
-}
-
-/* ==========================================================
-   MENU DE NAVIGATION
-   ========================================================== */
-.menu {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 0 var(--gutter) 24px;
-}
-
-.menu a {
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 16px;
-  padding: 6px 16px;
-  border: 1px solid var(--mist);
-  border-radius: 999px;
-}
-
-.menu a:hover {
-  background: var(--white);
-}
-
-.menu a.active {
-  background: var(--lilac);
-  border-color: var(--ink);
-}
-
-.menu a:focus-visible {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
 }
 
 /* ==========================================================
@@ -413,17 +438,8 @@ td .actions button {
 }
 
 /* ==========================================================
-   PETITS ÉCRANS
+   ESPÈCES (ajout depuis le formulaire de capture)
    ========================================================== */
-@media (max-width: 640px) {
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-
-  section {
-    padding: 40px var(--gutter);
-  }
-}
 /* Lien « + Nouvelle espèce » sous la liste déroulante */
 .lien-ajout {
   margin-top: 8px;
@@ -463,4 +479,17 @@ td .actions button {
 
 .ajout-espece .erreur {
   margin: 12px 0 0;
+}
+
+/* ==========================================================
+   PETITS ÉCRANS
+   ========================================================== */
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  section {
+    padding: 40px var(--gutter);
+  }
 }
