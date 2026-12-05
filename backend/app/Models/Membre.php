@@ -16,7 +16,10 @@ class Membre extends Model
     {
         return $this->hasMany(Capture::class);
     }
-
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
     public function repartitions()
     {
         return $this->hasMany(Repartition::class);

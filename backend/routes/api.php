@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CaptureController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EspeceController;
@@ -8,7 +9,20 @@ use App\Http\Controllers\Api\RepartitionController;
 use App\Http\Controllers\Api\StatistiqueController;
 use Illuminate\Support\Facades\Route;
 
-// Tableau de bord (toutes les données de la page d'accueil)
+// ---------- Authentification ----------
+Route::post('register', [AuthController::class, 'register']);
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [AuthController::class, 'me']);
+    Route::post('logout', [AuthController::class, 'logout']);
+});
+
+// ---------- Routes métier ----------
+// ATTENTION : pas encore protégées. Elles passeront dans un groupe role:ADMIN
+// à l'étape 3, quand la page de connexion React fonctionnera.
+
+// Tableau de bord
 Route::get('dashboard', DashboardController::class);
 
 // Membres : CRUD complet
@@ -30,5 +44,5 @@ Route::post('repartitions/{repartition}/valider', [RepartitionController::class,
 Route::post('repartitions/{repartition}/payer', [RepartitionController::class, 'payer']);
 Route::delete('repartitions/{repartition}', [RepartitionController::class, 'destroy']);
 
-// Statistiques (ancienne bande « Recettes », plus utilisée par le site)
+// Statistiques (ancienne bande « Recettes »)
 Route::get('statistiques', StatistiqueController::class);

@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class RoleMiddleware
+{
+    // Utilisation : ->middleware('role:ADMIN') ou 'role:ADMIN,MEMBRE'
+    public function handle(Request $request, Closure $next, string ...$roles): Response
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->actif || ! in_array($user->role, $roles, true)) {
+            return response()->json([
+                'message' => "Accès refusé : vous n'avez pas les droits nécessaires.",
+            ], 403);
+        }
+
+        return $next($request);
+    }
+}
